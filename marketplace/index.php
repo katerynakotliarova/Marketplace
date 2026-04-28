@@ -31,7 +31,7 @@
             <?php
             $u = $conn->query("SELECT login, email FROM uzytkownicy");
             while($x = $u->fetch_assoc()){
-                echo "<p>".$x['login']." | ".$x['email']."</p>";
+                echo "<p>".htmlspecialchars($x['login'])." | ".htmlspecialchars($x['email'])."</p>";
             }
             ?>
         </div>
@@ -50,18 +50,20 @@
                 ?>
 
                 <div class="product">
-                    <h3><?= $p['nazwa'] ?></h3>
-                    <p><span>Opis:</span> <?= $p['opis'] ?></p>
-                    <p><span>Cena:</span> <?= $p['cena'] ?> zł</p>
-                    <p><span>Sprzedawca:</span> <?= $p['login'] ?></p>
-                    <p><span>Status:</span> <?= $p['status'] ?></p>
+                    <h3><?= htmlspecialchars($p['nazwa']) ?></h3>
+                    <p><span>Opis:</span> <?= htmlspecialchars($p['opis']) ?></p>
+                    <p><span>Cena:</span> <?= htmlspecialchars($p['cena']) ?> zł</p>
+                    <p><span>Sprzedawca:</span> <?= htmlspecialchars($p['login']) ?></p>
+                    <p><span>Status:</span> <?= htmlspecialchars($p['status']) ?></p>
 
                     <?php if(isset($_SESSION['user_id'])): ?>
 
                     <?php if($_SESSION['user_id'] == $p['user_id']): ?>
                         <a href="edytuj.php?id=<?= $p['id'] ?>"><button>Edytuj</button></a>
-                        <a href="usun.php?id=<?= $p['id'] ?>" onclick="return confirm('Czy na pewno chcesz usunąć?')"><button>Usuń</button></a>
-
+                        <form method="post" action="usun.php">
+                            <input type="hidden" name="id" value="<?= $p['id'] ?>">
+                            <button onclick="return confirm('Czy na pewno chcesz usunąć?')">Usuń</button>
+                        </form>
                     <?php elseif($p['status'] == 'dostepny'): ?>
                         <a href="kup.php?id=<?= $p['id'] ?>"><button>Kup</button></a>
 

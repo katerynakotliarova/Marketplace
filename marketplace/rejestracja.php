@@ -2,13 +2,34 @@
 require "db.php";
 
 if ($_POST) {
-    $login = $_POST['login'];
-    $email = $_POST['email'];
-    $haslo = password_hash($_POST['haslo'], PASSWORD_DEFAULT);
+    $login = trim($_POST['login']);
+    $email = trim($_POST['email']);
+    $haslo = $_POST['haslo'];
 
-    $conn->query("INSERT INTO uzytkownicy(login,email,haslo) VALUES('$login','$email','$haslo')");
+    if(empty($login) || empty($email) || empty($haslo)){
+        echo "Wszystkie pola są wymagane";
+    } elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)){
+        echo "Niepoprawny email";
+    } else {
+        $hasloHash = password_hash($haslo, PASSWORD_DEFAULT);
+
+        try {
+    $stmt = $conn->prepare("INSERT INTO uzytkownicy(login,email,haslo) VALUES(?,?,?)");
+    $stmt->bind_param("sss", $login, $email, $hasloHash);
+    $stmt->execute();
 
     header("Location: login.php");
+    exit;
+
+} catch (mysqli_sql_exception $e) {
+
+    if ($e->getCode() == 1062) {
+        echo "Login lub email już istnieje";
+    } else {
+        echo "Błąd: " . $e->getMessage();
+    }
+}
+    }
 }
 ?>
 <!DOCTYPE html>

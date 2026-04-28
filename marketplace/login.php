@@ -2,20 +2,26 @@
 require "db.php";
 
 if ($_POST) {
-    $login = $_POST['login'];
+    $login = trim($_POST['login']);
     $haslo = $_POST['haslo'];
 
-    $res = $conn->query("SELECT * FROM uzytkownicy WHERE login='$login'");
-    $user = $res->fetch_assoc();
-
-    if ($user && password_verify($haslo, $user['haslo'])) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['login'] = $user['login'];
-
-        header("Location: index.php");
-        exit;
+    if(empty($login) || empty($haslo)){
+        echo "Wszystkie pola są wymagane";
     } else {
-        echo "Błędne dane";
+        $stmt = $conn->prepare("SELECT * FROM uzytkownicy WHERE login=?");
+        $stmt->bind_param("s", $login);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $user = $res->fetch_assoc();
+
+        if ($user && password_verify($haslo, $user['haslo'])) {
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['login'] = $user['login'];
+            header("Location: index.php");
+            exit;
+        } else {
+            echo "Błędne dane";
+        }
     }
 }
 ?>

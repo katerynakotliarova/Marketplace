@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Apr 21, 2026 at 09:52 PM
+-- Generation Time: Apr 28, 2026 at 10:30 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -43,8 +43,8 @@ CREATE TABLE `produkty` (
 
 INSERT INTO `produkty` (`id`, `nazwa`, `opis`, `cena`, `status`, `user_id`, `data_dodania`) VALUES
 (6, 'Samolot', 'Lata i spiewa', 1000.00, 'sprzedany', 3, '2026-04-19 20:58:09'),
-(13, 'Tablet', 'Apple', 3000.00, 'dostepny', 5, '2026-04-21 19:35:32'),
-(14, 'Laptop', 'Dobry do nauki', 2500.00, 'dostepny', 5, '2026-04-21 19:36:05'),
+(13, 'Tablet', 'Apple', 3000.00, 'sprzedany', 5, '2026-04-21 19:35:32'),
+(14, 'Laptop', 'Dobry do nauki', 2500.00, 'sprzedany', 5, '2026-04-21 19:36:05'),
 (15, 'Cytryna', 'Można ją zjeść', 5.00, 'dostepny', 1, '2026-04-21 19:37:43');
 
 -- --------------------------------------------------------
@@ -68,7 +68,8 @@ INSERT INTO `uzytkownicy` (`id`, `login`, `haslo`, `email`) VALUES
 (1, 'olka', '$2y$10$ieDwkeA.VmabUh9iUZ4ShOsBPTTiNlVlYmqJoDFU0J9U5SuoAprsC', 'olka@gmail.com'),
 (3, 'patryk', '$2y$10$VxgYSOrwyqufKsL71jeLku9jM3DCwquxvoPZYCMjTVSyxXg.nLrYu', 'patryk@email.pl'),
 (4, 'kacper', '$2y$10$Q49Nb.MtHlQs6Bx89jXK4uAPB0rsJaZDs2QVPAdhjb60A6lh21h0m', 'kacper@gmail.com'),
-(5, 'karolina', '$2y$10$DQhhHyIMGN4m/n4GrNLzG.HKSI4xfdJK6BQFo.eSb3WVyHXC2jMQK', 'karola@email.pl');
+(5, 'karolina', '$2y$10$DQhhHyIMGN4m/n4GrNLzG.HKSI4xfdJK6BQFo.eSb3WVyHXC2jMQK', 'karola@email.pl'),
+(9, 'robert', '$2y$10$xjXNVjutO1A/FDrVybKKKOvO14i7YdN0z/ke//hG2cXgxrI.Bc8RW', 'robert@gmail.com');
 
 -- --------------------------------------------------------
 
@@ -88,15 +89,8 @@ CREATE TABLE `zakupy` (
 --
 
 INSERT INTO `zakupy` (`id`, `produkt_id`, `kupujacy_id`, `data_zakupu`) VALUES
-(1, 1, 2, '2026-04-15 22:20:41'),
-(2, 2, 1, '2026-04-15 22:21:26'),
-(3, 5, 4, '2026-04-17 07:11:12'),
-(4, 6, 1, '2026-04-19 21:40:02'),
-(5, 7, 1, '2026-04-19 21:40:03'),
-(6, 10, 1, '2026-04-19 21:40:05'),
-(7, 12, 1, '2026-04-19 21:40:08'),
-(8, 9, 5, '2026-04-19 22:16:28'),
-(9, 8, 5, '2026-04-19 22:16:30');
+(1, 13, 9, '2026-04-23 13:16:34'),
+(2, 14, 9, '2026-04-23 13:16:37');
 
 --
 -- Indexes for dumped tables
@@ -106,19 +100,24 @@ INSERT INTO `zakupy` (`id`, `produkt_id`, `kupujacy_id`, `data_zakupu`) VALUES
 -- Indexes for table `produkty`
 --
 ALTER TABLE `produkty`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `user_id` (`user_id`);
 
 --
 -- Indexes for table `uzytkownicy`
 --
 ALTER TABLE `uzytkownicy`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `login` (`login`),
+  ADD UNIQUE KEY `email` (`email`);
 
 --
 -- Indexes for table `zakupy`
 --
 ALTER TABLE `zakupy`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `produkt_id` (`produkt_id`),
+  ADD KEY `kupujacy_id` (`kupujacy_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -128,19 +127,38 @@ ALTER TABLE `zakupy`
 -- AUTO_INCREMENT for table `produkty`
 --
 ALTER TABLE `produkty`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `uzytkownicy`
 --
 ALTER TABLE `uzytkownicy`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `zakupy`
 --
 ALTER TABLE `zakupy`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `produkty`
+--
+ALTER TABLE `produkty`
+  ADD CONSTRAINT `produkty_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `uzytkownicy` (`id`),
+  ADD CONSTRAINT `produkty_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `uzytkownicy` (`id`),
+  ADD CONSTRAINT `produkty_ibfk_3` FOREIGN KEY (`user_id`) REFERENCES `uzytkownicy` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `zakupy`
+--
+ALTER TABLE `zakupy`
+  ADD CONSTRAINT `zakupy_ibfk_1` FOREIGN KEY (`produkt_id`) REFERENCES `produkty` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `zakupy_ibfk_2` FOREIGN KEY (`kupujacy_id`) REFERENCES `uzytkownicy` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

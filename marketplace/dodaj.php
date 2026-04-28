@@ -3,17 +3,25 @@ require "db.php";
 
 if(!isset($_SESSION['user_id'])){
     header("Location: login.php");
+    exit;
 }
 
 if($_POST){
-    $n = $_POST['nazwa'];
-    $o = $_POST['opis'];
+    $n = trim($_POST['nazwa']);
+    $o = trim($_POST['opis']);
     $c = $_POST['cena'];
     $uid = $_SESSION['user_id'];
 
-    $conn->query("INSERT INTO produkty(nazwa,opis,cena,user_id) VALUES('$n','$o','$c','$uid')");
+    if(empty($n) || empty($c)){
+        echo "Nazwa i cena są wymagane";
+    } else {
+        $stmt = $conn->prepare("INSERT INTO produkty(nazwa,opis,cena,user_id) VALUES(?,?,?,?)");
+        $stmt->bind_param("ssdi", $n, $o, $c, $uid);
+        $stmt->execute();
 
-    header("Location: index.php");
+        header("Location: index.php");
+        exit;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -30,7 +38,7 @@ if($_POST){
         <h2>Dodaj produkt</h2>
         <input name="nazwa" placeholder="Nazwa"><br>
         <textarea name="opis" placeholder="Opis"></textarea><br>
-        <input name="cena" placeholder="Cena"><br>
+        <input type="number" name="cena" placeholder="Cena"><br>
         <button>Dodaj</button>
     </form>
 </body>

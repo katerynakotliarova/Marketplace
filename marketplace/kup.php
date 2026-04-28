@@ -3,17 +3,24 @@ require "db.php";
 
 if(!isset($_SESSION['user_id'])){
     header("Location: login.php");
+    exit;
 }
 
-$id = $_GET['id'];
+$id = (int)$_GET['id'];
 $uid = $_SESSION['user_id'];
 
-$p = $conn->query("SELECT * FROM produkty WHERE id=$id")->fetch_assoc();
+$stmt = $conn->prepare("
+    UPDATE produkty 
+    SET status='sprzedany' 
+    WHERE id=? AND status='dostepny'
+");
+$stmt->bind_param("i", $id);
+$stmt->execute();
 
-if($p['user_id'] != $uid){
-    $conn->query("INSERT INTO zakupy(produkt_id,kupujacy_id) VALUES($id,$uid)");
-
-    $conn->query("UPDATE produkty SET status='sprzedany' WHERE id=$id");
+if($conn->affected_rows > 0){
+    $stmt = $conn->prepare("INSERT INTO zakupy(produkt_id,kupujacy_id) VALUES(?,?)");
+    $stmt->bind_param("ii", $id, $uid);
+    $stmt->execute();
 }
 
 header("Location: index.php");
